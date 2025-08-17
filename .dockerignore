@@ -1,0 +1,25 @@
+# Exclude everything by default
+*
+
+# Allow only teckno/app for building the image
+!teckno/app/
+
+# Inside the app, exclude files not needed at runtime
+teckno/app/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.Python
+**/build/
+**/dist/
+**/*.egg-info/
+**/.pytest_cache/
+**/.mypy_cache/
+
+# Exclude repo metadata and infra assets
+.git/
+assets/
+teckno/terraform/
+teckno/kubernetes/
+teckno/pipelines/
+README.md

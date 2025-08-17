@@ -5,6 +5,10 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: coderco-task-manager-ingress
+  annotations:
+    appgw.ingress.kubernetes.io/request-timeout: "30"
+    appgw.ingress.kubernetes.io/send-cookie-header: "true"
+    # Note: For static asset caching, rely on Cache-Control headers from the app
 spec:
   ingressClassName: azure-application-gateway
   rules:

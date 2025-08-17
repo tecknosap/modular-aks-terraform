@@ -1,16 +1,22 @@
 document.addEventListener('DOMContentLoaded', () => {
     fetchTasks();
-  
+
     const form = document.getElementById('add-task-form');
     form.addEventListener('submit', addTask);
+
+    const container = document.getElementById('task-container');
+    if (container) {
+      container.addEventListener('click', handleTaskClick);
+    }
   });
   
   function fetchTasks() {
-    fetch('/tasks')
+    fetch('/tasks', { headers: { 'Cache-Control': 'no-cache' } })
       .then(response => response.json())
       .then(data => {
         const container = document.getElementById('task-container');
         container.innerHTML = '';
+        const fragment = document.createDocumentFragment();
         data.forEach(task => {
           const taskDiv = document.createElement('div');
           taskDiv.className = 'task';
@@ -18,15 +24,29 @@ document.addEventListener('DOMContentLoaded', () => {
           taskDiv.innerHTML = `
             <h3 class="${task.completed ? 'completed' : ''}">${task.title}</h3>
             <p>${task.description}</p>
-            <button onclick="deleteTask('${task.id}')">Delete</button>
-            <button onclick="toggleTask('${task.id}', ${task.completed})">
+            <button data-action="delete" data-id="${task.id}">Delete</button>
+            <button data-action="toggle" data-id="${task.id}" data-completed="${task.completed}">
               ${task.completed ? 'Mark Incomplete' : 'Mark Complete'}
             </button>
           `;
-          container.appendChild(taskDiv);
+          fragment.appendChild(taskDiv);
         });
+        container.appendChild(fragment);
       })
       .catch(error => console.error('Error fetching tasks:', error));
+  }
+  
+  function handleTaskClick(event) {
+    const target = event.target;
+    if (target.tagName !== 'BUTTON') return;
+    const action = target.getAttribute('data-action');
+    const id = target.getAttribute('data-id');
+    if (action === 'delete') {
+      deleteTask(id);
+    } else if (action === 'toggle') {
+      const completed = target.getAttribute('data-completed') === 'true';
+      toggleTask(id, completed);
+    }
   }
   
   function addTask(event) {
@@ -36,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
     fetch('/tasks', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' },
       body: JSON.stringify({ title, description })
     })
     .then(response => {
@@ -55,7 +75,8 @@ document.addEventListener('DOMContentLoaded', () => {
   
   function deleteTask(taskId) {
     fetch(`/tasks/${taskId}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: { 'Cache-Control': 'no-cache' }
     })
     .then(response => {
       if (!response.ok) {
@@ -69,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function toggleTask(taskId, currentStatus) {
     fetch(`/tasks/${taskId}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' },
       body: JSON.stringify({ completed: !currentStatus })
     })
     .then(response => {
