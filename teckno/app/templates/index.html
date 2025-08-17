@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CoderCo Task Manager</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preload" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version }}"></noscript>
 </head>
 <body>
   <header>
     <!-- Replace `coderco_logo.png` with your actual filename if different -->
-    <img src="/static/images/coderco_logo.jpeg" alt="CoderCo logo" class="logo">
+    <img src="{{ url_for('static', filename='images/coderco_logo.jpeg') }}?v={{ asset_version }}" alt="CoderCo logo" class="logo" loading="lazy" decoding="async" width="160" height="160">
     <h1>CoderCo Task Manager</h1>
   </header>
 
@@ -27,6 +29,6 @@
     </div>
   </div>
 
-  <script src="/static/script.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}?v={{ asset_version }}" defer></script>
 </body>
 </html>

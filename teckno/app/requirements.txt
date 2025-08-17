@@ -1,1 +1,4 @@
 flask
+flask-compress
+gunicorn
+brotli
